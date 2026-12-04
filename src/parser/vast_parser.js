@@ -121,6 +121,7 @@ export class VASTParser extends EventEmitter {
    */
   parseVAST(vastXml, options = {}) {
     this.initParsingStatus(options);
+    this.rootURL = options.url || '';
 
     options.isRootVAST = true;
 

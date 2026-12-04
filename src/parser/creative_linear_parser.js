@@ -128,14 +128,13 @@ export function parseCreativeLinear(creativeElement, creativeAttributes) {
           creative.mediaFiles.push(parseMediaFile(mediaFileElement));
         });
 
-      const interactiveCreativeElement = parserUtils.childByName(
+      const interactiveCreativeFiles = parserUtils.childrenByName(
         mediaFilesElement,
         'InteractiveCreativeFile'
       );
-      if (interactiveCreativeElement) {
-        creative.interactiveCreativeFile = parseInteractiveCreativeFile(
-          interactiveCreativeElement
-        );
+      if (interactiveCreativeFiles.length) {
+        creative.interactiveCreativeFiles = interactiveCreativeFiles.map(parseInteractiveCreativeFile);
+        creative.interactiveCreativeFile = creative.interactiveCreativeFiles[0];
       }
 
       const closedCaptionElements = parserUtils.childByName(

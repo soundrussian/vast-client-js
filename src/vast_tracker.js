@@ -393,7 +393,7 @@ export class VASTTracker extends EventEmitter {
    * @param {Object} [macros={}] - An optional Object containing macros and their values to be used and replaced in the tracking calls.
    * @emits VASTTracker#creativeView
    */
-  trackImpression(macros = {}) {
+  trackImpression(macros = {}, { creativeView = true } = {}) {
     if (typeof macros !== 'object') {
       this.emit('TRACKER-error', {
         message: `trackImpression parameter has the wrong type. macros: ${macros}`,
@@ -403,7 +403,7 @@ export class VASTTracker extends EventEmitter {
     if (!this.impressed) {
       this.impressed = true;
       this.trackURLs(this.ad.impressionURLTemplates, macros);
-      this.track('creativeView', { macros });
+      if (creativeView) this.track('creativeView', { macros });
     }
   }
 
@@ -766,6 +766,12 @@ export class VASTTracker extends EventEmitter {
       });
       return;
     }
+    this.trackClick(macros);
+    const destination = this.resolveClickThroughURL(fallbackClickThroughURL, macros);
+    if (destination !== undefined) this.emit('clickthrough', destination);
+  }
+
+  trackClick(macros = {}) {
     if (
       this.clickTrackingURLTemplates &&
       this.clickTrackingURLTemplates.length
@@ -773,6 +779,9 @@ export class VASTTracker extends EventEmitter {
       this.trackURLs(this.clickTrackingURLTemplates, macros);
     }
 
+  }
+
+  resolveClickThroughURL(fallbackClickThroughURL = null, macros = {}) {
     // Use the provided fallbackClickThroughURL as a fallback
     const clickThroughURLTemplate =
       this.clickThroughURLTemplate || fallbackClickThroughURL;
@@ -788,7 +797,7 @@ export class VASTTracker extends EventEmitter {
         clonedMacros
       )[0];
 
-      this.emit('clickthrough', clickThroughURL);
+      return clickThroughURL;
     }
   }
 
@@ -897,6 +906,7 @@ export class VASTTracker extends EventEmitter {
     const givenMacros = { ...macros };
     if (this.linear) {
       if (
+        givenMacros.ASSETURI === undefined &&
         this.creative &&
         this.creative.mediaFiles &&
         this.creative.mediaFiles[0] &&

@@ -323,7 +323,8 @@ function mergeWrapperAdData(unwrappedAd, wrapper) {
 function isFailedAd(ad) {
   const noMediaFilesAvailable = !ad.creatives.some(
     (creative) =>
-      creative.mediaFiles?.length > 0 || creative.variations?.length > 0
+      creative.mediaFiles?.length > 0 || creative.variations?.length > 0 ||
+      creative.interactiveCreativeFiles?.some((file) => file.fileURL)
   );
   return (ad.errorCode || noMediaFilesAvailable) && !ad.VASTAdTagURI;
 }

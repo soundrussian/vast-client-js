@@ -105,6 +105,30 @@ export class VASTClient {
    * Returns a boolean indicating if there are more ads to resolve for the current parsing.
    * @return {Boolean}
    */
+  snapshotRemainingAds() {
+    const parser = this.vastParser;
+    if (!parser.remainingAds.length) return undefined;
+    return JSON.parse(JSON.stringify({
+      remainingAds: parser.remainingAds,
+      rootURL: parser.rootURL,
+      vastVersion: parser.vastVersion,
+      rootErrorURLTemplates: parser.rootErrorURLTemplates,
+      wrapperLimit: parser.maxWrapperDepth,
+      keepFailedAdPod: parser.keepFailedAdPod,
+      allowMultipleAds: parser.parsingOptions.allowMultipleAds,
+    }));
+  }
+
+  restoreRemainingAds(state, options = {}) {
+    this.fetcher.setOptions(options);
+    const parser = this.vastParser;
+    parser.initParsingStatus(state);
+    parser.rootURL = state.rootURL;
+    parser.vastVersion = state.vastVersion;
+    parser.rootErrorURLTemplates = state.rootErrorURLTemplates.slice();
+    parser.remainingAds = JSON.parse(JSON.stringify(state.remainingAds));
+  }
+
   hasRemainingAds() {
     return this.vastParser.remainingAds.length > 0;
   }
